@@ -1,7 +1,9 @@
 import pytest
-from app.service import product_service
+from app.service import order_service, product_service
 
 @pytest.fixture(autouse=True)
-def empty_products(monkeypatch):
-    # Each test starts with an empty product storage
+def empty_storage(monkeypatch):
+    # Each test starts with an empty storage
     monkeypatch.setattr(product_service, "_products", {})
+    monkeypatch.setattr(order_service, "_orders", [])
+    monkeypatch.setattr(order_service, "_next_id", 1) # Otherwise order IDs would depend on previous tests
