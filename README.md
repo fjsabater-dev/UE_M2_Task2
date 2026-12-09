@@ -42,15 +42,27 @@ pytest -v
 
 ## Endpoints
 
-| Method | Path      | Description  |
-|--------|-----------|--------------|
-| GET    | `/health` | Health check |
+| Method | Path                     | Description        |
+|--------|--------------------------|--------------------|
+| GET    | `/health`                | Health check       |
+| POST   | `/products`              | Create a product   |
+| GET    | `/products/{product_id}` | Get a product      |
+
+### Error codes
+
+| Code | Meaning |
+|------|---------|
+| 404  | Product not found |
+| 409  | Product ID already exists |
+| 422  | Invalid request body or parameters |
 
 ## Project structure
 
 ```
 app/
 ├── main.py              # app creation and router registration
-└── routers/             # endpoints
+├── routers/             # endpoints (HTTP layer)
+├── schemas/             # Pydantic models (input validation)
+└── service/             # business logic and storage
 tests/                   # automated tests (pytest)
 ```
