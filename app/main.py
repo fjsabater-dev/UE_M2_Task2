@@ -14,6 +14,7 @@ app = FastAPI(
     # Swagger information
     title="Orders Management API",
     description="REST API for managing products and orders of an online store.",
+    version="1.0.0",
     lifespan=lifespan,
   )
 
