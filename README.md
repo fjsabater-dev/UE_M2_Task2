@@ -42,19 +42,25 @@ pytest -v
 
 ## Endpoints
 
-| Method | Path                     | Description        |
-|--------|--------------------------|--------------------|
-| GET    | `/health`                | Health check       |
-| POST   | `/products`              | Create a product   |
-| GET    | `/products/{product_id}` | Get a product      |
+| Method | Path                     | Description                        |
+|--------|--------------------------|------------------------------------|
+| GET    | `/health`                | Health check                       |
+| POST   | `/products`              | Create a product                   |
+| GET    | `/products/{product_id}` | Get a product                      |
+| POST   | `/orders`                | Create an order                    |
+| GET    | `/orders`                | List all orders                    |
+| GET    | `/orders/{order_id}`     | Get an order                       |
+| PUT    | `/orders/{order_id}`     | Update an order (partial fields)   |
+| DELETE | `/orders/{order_id}`     | Delete an order                    |
 
 ### Error codes
 
 | Code | Meaning |
 |------|---------|
-| 404  | Product not found |
+| 400  | No fields provided for update |
+| 404  | Product or order not found |
 | 409  | Product ID already exists |
-| 422  | Invalid request body or parameters |
+| 422  | Invalid request body or parameters, non-existing products or the same product repeated in an order |
 
 ## Project structure
 
