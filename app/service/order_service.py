@@ -1,8 +1,8 @@
 from fastapi import HTTPException
 from app.service import product_service
+from app.structures.linked_list import LinkedList
 
-# Provisional storage: it will be replaced by a linked list
-_orders = []
+_orders = LinkedList() # key: order_id, value: order data
 _next_id = 1 # Like AUTO_INCREMENT: IDs are never reused, even after deleting an order
 
 def _build_items(items: list[dict]): # Underscore: internal helper, only used in this module
@@ -27,10 +27,10 @@ def _calculate_total(items: list[dict]):
     return round(sum(item["price"] * item["quantity"] for item in items), 2) # round() avoids float errors like 0.1 + 0.2 = 0.30000000000000004
 
 def _find_order(order_id: int):
-    for order in _orders: # Linear search, as it will be in the linked list
-        if order["id"] == order_id:
-            return order
-    raise HTTPException(status_code=404, detail="Order not found")
+    order = _orders.find(order_id) # find() returns None if the ID does not exist
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order
 
 def create_order(order: dict):
     global _next_id # Needed to modify a module variable inside a function
@@ -41,12 +41,12 @@ def create_order(order: dict):
         "items": items,
         "total": _calculate_total(items), # Always calculated by the server, never sent by the client
     }
-    _orders.append(new_order)
+    _orders.append(new_order["id"], new_order)
     _next_id += 1
     return new_order
 
 def get_orders():
-    return _orders
+    return _orders.to_list()
 
 def get_order(order_id: int):
     return _find_order(order_id)
@@ -68,5 +68,5 @@ def update_order(order_id: int, changes: dict):
     return order
 
 def delete_order(order_id: int):
-    order = _find_order(order_id)
-    _orders.remove(order)
+    if not _orders.remove(order_id): # remove() returns False if the ID does not exist
+        raise HTTPException(status_code=404, detail="Order not found")
