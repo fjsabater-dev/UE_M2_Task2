@@ -62,6 +62,15 @@ pytest -v
 | 409  | Product ID already exists |
 | 422  | Invalid request body or parameters, non-existing products or the same product repeated in an order |
 
+## Data structures
+
+| Data     | Structure                | Why |
+|----------|--------------------------|-----|
+| Products | Binary search tree (BST) | Searches by ID in O(log n) when the tree is balanced |
+
+The product ID is sent by the client: sequential IDs would degenerate the tree into a list (O(n) searches).
+The tree is implemented with iterative methods to avoid Python's recursion limit on deep trees.
+
 ## Project structure
 
 ```
@@ -69,6 +78,7 @@ app/
 ├── main.py              # app creation and router registration
 ├── routers/             # endpoints (HTTP layer)
 ├── schemas/             # Pydantic models (input validation)
-└── service/             # business logic and storage
+├── service/             # business logic
+└── structures/          # data structures (binary search tree)
 tests/                   # automated tests (pytest)
 ```
