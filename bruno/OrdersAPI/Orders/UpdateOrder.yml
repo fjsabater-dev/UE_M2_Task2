@@ -1,0 +1,19 @@
+info:
+  name: UpdateOrder
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/orders/1"
+  body:
+    type: json
+    data: '{"customer": "Migue"}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
