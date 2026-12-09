@@ -1,9 +1,22 @@
 from fastapi import HTTPException
 from app.service import product_service
+from app.storage import json_storage
 from app.structures.linked_list import LinkedList
+
+ORDERS_FILE = "orders.json"
 
 _orders = LinkedList() # key: order_id, value: order data
 _next_id = 1 # Like AUTO_INCREMENT: IDs are never reused, even after deleting an order
+
+def load_orders():
+    global _next_id
+    data = json_storage.load(ORDERS_FILE, {"next_id": 1, "orders": []})
+    for order in data["orders"]:
+        _orders.append(order["id"], order)
+    _next_id = data["next_id"]
+
+def _save_orders():
+    json_storage.save(ORDERS_FILE, {"next_id": _next_id, "orders": _orders.to_list()}) # next_id is saved so IDs are not reused after a restart
 
 def _build_items(items: list[dict]): # Underscore: internal helper, only used in this module
     products = product_service.find_products([item["product_id"] for item in items])
@@ -43,6 +56,7 @@ def create_order(order: dict):
     }
     _orders.append(new_order["id"], new_order)
     _next_id += 1
+    _save_orders()
     return new_order
 
 def get_orders():
@@ -65,8 +79,10 @@ def update_order(order_id: int, changes: dict):
     if items is not None:
         order["items"] = items
         order["total"] = _calculate_total(items)
+    _save_orders()
     return order
 
 def delete_order(order_id: int):
     if not _orders.remove(order_id): # remove() returns False if the ID does not exist
         raise HTTPException(status_code=404, detail="Order not found")
+    _save_orders()
