@@ -61,6 +61,19 @@ class BinarySearchTree:
             current = current.right
         return values
 
+    def preorder(self):
+        # Pre-order traversal (node, left, right): inserting the values in this order rebuilds the same tree
+        values = []
+        stack = [self.root] if self.root else []
+        while stack:
+            node = stack.pop()
+            values.append(node.value)
+            if node.right: # Right first, so the left subtree is processed first
+                stack.append(node.right)
+            if node.left:
+                stack.append(node.left)
+        return values
+
     def height(self):
         # Number of levels: log2(n) if balanced, n if degenerated into a list
         max_height = 0
