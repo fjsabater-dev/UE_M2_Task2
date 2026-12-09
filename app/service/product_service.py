@@ -1,11 +1,22 @@
 from fastapi import HTTPException
+from app.storage import json_storage
 from app.structures.bst import BinarySearchTree
 
+PRODUCTS_FILE = "products.json"
+
 _products = BinarySearchTree() # key: product_id, value: product data
+
+def load_products():
+    for product in json_storage.load(PRODUCTS_FILE, []):
+        _products.insert(product["id"], product)
+
+def _save_products():
+    json_storage.save(PRODUCTS_FILE, _products.preorder()) # Pre-order, not in-order: sorted IDs would degenerate the tree when loading
 
 def create_product(product: dict):
     if not _products.insert(product["id"], product): # insert() returns False if the ID already exists
         raise HTTPException(status_code=409, detail="Product ID already exists")
+    _save_products()
     return product
 
 def get_product(product_id: int):

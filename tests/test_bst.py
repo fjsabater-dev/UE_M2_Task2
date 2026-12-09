@@ -51,3 +51,11 @@ def test_many_sequential_keys_do_not_exceed_recursion_limit():
     tree = build_tree(range(1, 5001))
     assert tree.search(5000) == "value 5000"
     assert tree.height() == 5000
+
+def test_preorder_rebuilds_the_same_tree():
+    tree = build_tree([50, 30, 70, 20, 40, 60, 80])
+    assert tree.preorder() == [f"value {key}" for key in [50, 30, 20, 40, 70, 60, 80]]
+
+    rebuilt = build_tree([50, 30, 20, 40, 70, 60, 80])
+    assert rebuilt.preorder() == tree.preorder()
+    assert rebuilt.height() == 3
