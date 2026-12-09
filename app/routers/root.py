@@ -8,6 +8,6 @@ def welcome():
     "Welcome to the Orders Management API."
     return {
         "name": "Orders Management API",  # API name
-        "version": "0.0.0",               # current version
+        "version": "1.0.0",               # current version
         "documentation": "/docs",         # link to Swagger UI documentation
     }
